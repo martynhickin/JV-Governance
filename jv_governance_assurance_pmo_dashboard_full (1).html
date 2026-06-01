@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>JV Governance & Assurance PMO Dashboard</title>
+<style>
+  :root {
+    --bg:#07111f; --panel:#0c1b2e; --panel2:#10243a; --card:#112a44;
+    --text:#eef7ff; --muted:#9bb3c9; --line:rgba(255,255,255,.16);
+    --accent:#38bdf8; --accent2:#a78bfa; --good:#22c55e; --warn:#f59e0b; --bad:#ef4444; --grey:#64748b;
+    --shadow: 0 20px 60px rgba(0,0,0,.35);
+  }
+  body.light {
+    --bg:#f5f7fb; --panel:#ffffff; --panel2:#eef4fb; --card:#ffffff;
+    --text:#102033; --muted:#5d7085; --line:rgba(15,23,42,.14);
+    --shadow:0 18px 45px rgba(15,23,42,.12);
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Arial, sans-serif;
+    background: radial-gradient(circle at 20% 0%, rgba(56,189,248,.22), transparent 28%),
+                radial-gradient(circle at 80% 10%, rgba(167,139,250,.20), transparent 28%),
+                linear-gradient(135deg, var(--bg) 0%, #0a1222 55%, #101827 100%);
+    color:var(--text); min-height:100vh;
+  }
+  body.light { background:linear-gradient(135deg,#f7fbff,#eef4fb 55%,#f8fafc); }
+  .app { display:grid; grid-template-columns: 340px 1fr 380px; min-height:100vh; }
+  aside, .detail { background:rgba(12,27,46,.72); backdrop-filter: blur(18px); border-right:1px solid var(--line); padding:22px; position:sticky; top:0; height:100vh; overflow:auto; }
+  body.light aside, body.light .detail { background:rgba(255,255,255,.84); }
+  .detail { border-right:0; border-left:1px solid var(--line); }
+  main { padding:22px; overflow:auto; }
+  .brand { display:flex; gap:10px; align-items:center; font-weight:800; letter-spacing:.4px; text-transform:uppercase; font-size:13px; color:var(--accent); }
+  .dot { width:14px; height:14px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--accent2)); box-shadow:0 0 24px rgba(56,189,248,.8); }
+  h1 { margin:14px 0 8px; font-size:30px; line-height:1.05; }
+  h2 { margin:0; font-size:17px; }
+  h3 { margin:18px 0 10px; font-size:14px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; }
+  .subtitle { color:var(--muted); font-size:13px; line-height:1.45; }
+  .kpis { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:18px 0; }
+  .kpi { background:linear-gradient(135deg, rgba(56,189,248,.14), rgba(167,139,250,.10)); border:1px solid var(--line); border-radius:18px; padding:14px; box-shadow:var(--shadow); }
+  .kpi b { display:block; font-size:25px; }
+  .kpi span { color:var(--muted); font-size:12px; }
+  .kpi.good b { color:var(--good); } .kpi.warn b { color:var(--warn); } .kpi.bad b { color:var(--bad); }
+  label { display:block; color:var(--muted); font-size:12px; margin:0 0 7px; }
+  input, select, textarea { width:100%; border:1px solid var(--line); background:rgba(255,255,255,.06); color:var(--text); border-radius:12px; padding:11px 12px; outline:none; }
+  body.light input, body.light select, body.light textarea { background:#fff; }
+  textarea { min-height:78px; resize:vertical; }
+  .controls { display:grid; gap:12px; }
+  button {
+    border:0; border-radius:13px; padding:11px 13px; background:linear-gradient(135deg,var(--accent),#2563eb);
+    color:white; font-weight:800; cursor:pointer; box-shadow:0 10px 30px rgba(37,99,235,.22);
+  }
+  button.secondary { background:rgba(255,255,255,.08); border:1px solid var(--line); box-shadow:none; color:var(--text); }
+  button.danger { background:linear-gradient(135deg,#ef4444,#b91c1c); }
+  .btnrow { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .tabs { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:18px; align-items:center; }
+  .tab, .chip, .pill {
+    display:inline-flex; gap:8px; align-items:center; padding:8px 11px; border:1px solid var(--line);
+    border-radius:999px; background:rgba(255,255,255,.06); color:var(--muted); font-size:12px; box-shadow:none;
+  }
+  .tab.active { color:white; background:linear-gradient(135deg, rgba(56,189,248,.8), rgba(167,139,250,.75)); border-color:transparent; }
+  .board { display:grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap:16px; align-items:start; }
+  .pillar { background:rgba(17,42,68,.82); border:1px solid var(--line); border-radius:24px; overflow:hidden; box-shadow:var(--shadow); }
+  body.light .pillar { background:#fff; }
+  .pillarHead { padding:16px; display:flex; align-items:center; justify-content:space-between; gap:12px; cursor:pointer; }
+  .icon { width:42px; height:42px; border-radius:15px; display:grid; place-items:center; font-size:22px; background:linear-gradient(135deg, rgba(56,189,248,.22), rgba(167,139,250,.18)); }
+  .meta { color:var(--muted); font-size:12px; margin-top:5px; }
+  .bar { height:9px; background:rgba(255,255,255,.08); border-radius:999px; overflow:hidden; margin-top:10px; }
+  .bar i { display:block; height:100%; background:linear-gradient(90deg,var(--good),var(--accent)); border-radius:999px; }
+  .children { padding:0 12px 14px; display:grid; gap:9px; }
+  .task { display:grid; grid-template-columns:52px 1fr auto; gap:10px; align-items:center; padding:11px; border:1px solid var(--line); border-radius:16px; background:rgba(255,255,255,.05); cursor:pointer; }
+  body.light .task { background:#f8fafc; }
+  .task:hover, .task.selected { outline:2px solid rgba(56,189,248,.5); }
+  .id { font-weight:900; color:var(--accent); font-size:12px; }
+  .title { font-weight:700; font-size:13px; }
+  .hidden { display:none; }
+  .empty { border:1px dashed var(--line); border-radius:16px; padding:16px; color:var(--muted); text-align:center; }
+  .status-not-started{background:var(--grey);color:white;border:none;}
+  .status-in-progress{background:#2563eb;color:white;border:none;}
+  .status-blocked{background:#dc2626;color:white;border:none;}
+  .status-complete{background:#16a34a;color:white;border:none;}
+  .status-overdue{background:#ea580c;color:white;border:none;}
+  .ragRow { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:10px 0 18px; }
+  .rag { padding:13px; border-radius:18px; border:1px solid var(--line); background:rgba(255,255,255,.06); }
+  .rag b { font-size:22px; display:block; } .rag span { color:var(--muted); font-size:12px; }
+  .progressList { display:grid; gap:10px; }
+  .progressItem { border:1px solid var(--line); border-radius:16px; padding:12px; background:rgba(255,255,255,.05); }
+  .progressTop { display:flex; justify-content:space-between; gap:8px; font-size:12px; font-weight:800; }
+  .tree { display:none; align-items:flex-start; gap:22px; padding:16px 0 60px; overflow:auto; }
+  .treeCard { min-width:280px; border:1px solid var(--line); border-radius:20px; background:rgba(255,255,255,.05); padding:13px; }
+  .treeTitle { font-weight:900; margin-bottom:8px; }
+  .mini { padding:9px; border-radius:12px; color:var(--muted); border:1px solid transparent; cursor:pointer; }
+  .mini:hover { border-color:var(--line); color:var(--text); }
+  .field { margin:12px 0; }
+  .formPanel { margin-top:18px; border-top:1px solid var(--line); padding-top:16px; }
+  .toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); padding:12px 16px; border-radius:999px; background:#0f172a; color:white; box-shadow:var(--shadow); display:none; z-index:10; }
+  @media(max-width:1100px) { .app { grid-template-columns:1fr; } aside,.detail { position:static; height:auto; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><span class="dot"></span>Elemental Energies PMO</div>
+    <h1>JV Governance & Assurance</h1>
+    <div class="subtitle">Interactive WBS dashboard with live action tracking, RAG status, progress, notes and local browser saving.</div>
+
+    <div class="kpis">
+      <div class="kpi"><b id="pillarCount">0</b><span>Pillars</span></div>
+      <div class="kpi"><b id="taskCount">0</b><span>Actions</span></div>
+      <div class="kpi good"><b id="doneCount">0</b><span>Complete</span></div>
+      <div class="kpi bad"><b id="blockedCount">0</b><span>Blocked</span></div>
+    </div>
+
+    <div class="ragRow">
+      <div class="rag"><b id="overallProgress">0%</b><span>Overall progress</span></div>
+      <div class="rag"><b id="dueSoonCount">0</b><span>Due within 7 days</span></div>
+      <div class="rag"><b id="overdueCount">0</b><span>Overdue</span></div>
+      <div class="rag"><b id="visibleCount">0</b><span>Visible items</span></div>
+    </div>
+
+    <div class="controls">
+      <div><label>Search</label><input id="search" placeholder="Search legal, RACI, KPI, risk..." /></div>
+      <div><label>View</label><select id="view"><option value="board">Board cards</option><option value="tree">Wide tree</option></select></div>
+      <div><label>Status filter</label><select id="statusFilter"><option value="">All statuses</option><option>Not started</option><option>In progress</option><option>Blocked</option><option>Complete</option></select></div>
+      <div class="btnrow"><button id="expandAll" class="secondary">Expand all</button><button id="collapseAll" class="secondary">Collapse all</button></div>
+      <div class="btnrow"><button id="themeToggle" class="secondary">Light / dark</button><button id="exportCsv">Export CSV</button></div>
+      <button id="resetData" class="danger">Reset all saved changes</button>
+    </div>
+
+    <div class="formPanel">
+      <h3>Add a new pillar</h3>
+      <div class="field"><label>Pillar title</label><input id="newPillarTitle" placeholder="e.g. Stakeholder Engagement"></div>
+      <button id="addPillar">Add pillar</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="tabs">
+      <button class="tab active" data-quick="">All</button>
+      <button class="tab" data-quick="Governance">Governance</button>
+      <button class="tab" data-quick="Risk">Risk</button>
+      <button class="tab" data-quick="Financial">Financial</button>
+      <button class="tab" data-quick="Commercial">Commercial</button>
+      <button class="tab" data-quick="Technology">Technology</button>
+      <button class="tab" data-quick="People">People</button>
+    </div>
+    <div id="board" class="board"></div>
+    <div id="treeWrap" class="tree"><div id="treeCols" style="display:flex;gap:18px;align-items:flex-start;"></div></div>
+  </main>
+
+  <section class="detail">
+    <div class="brand"><span class="dot"></span>Action detail</div>
+    <div class="subtitle">Click any pillar or action to edit status, criticality, owner, dates and notes.</div>
+    <div id="detailCard"></div>
+
+    <div class="formPanel">
+      <h3>Add action to selected pillar</h3>
+      <div class="field"><label>Action title</label><input id="newActionTitle" placeholder="e.g. Confirm meeting cadence"></div>
+      <div class="field"><label>Owner</label><input id="newActionOwner" placeholder="Owner name"></div>
+      <div class="field"><label>Due date</label><input id="newActionDue" type="date"></div>
+      <button id="addAction">Add action</button>
+    </div>
+
+    <div class="formPanel">
+      <h3>Progress by workstream</h3>
+      <div id="progressList" class="progressList"></div>
+    </div>
+  </section>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+const initialData = [{"id": "1", "parent": "root", "title": "Legal & Deal close", "level": 1, "criticality": "", "dueDate": "", "comments": ""}, {"id": "1.1", "parent": "1", "title": "Finalise JV agreement", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "1.2", "parent": "1", "title": "Shareholder agreement execution", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "1.3", "parent": "1", "title": "Regulatory approvals", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "1.4", "parent": "1", "title": "IP licensing agreements", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "1.5", "parent": "1", "title": "Tax structure setup", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "1.6", "parent": "1", "title": "Compliance and risk reviews", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "2", "parent": "root", "title": "Operation Model", "level": 1, "criticality": "", "dueDate": "", "comments": ""}, {"id": "2.1", "parent": "2", "title": "Governance structure", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "2.2", "parent": "2", "title": "Org design", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "2.3", "parent": "2", "title": "Roles and responsibilities (RACI)", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "2.4", "parent": "2", "title": "Decision rights", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "2.5", "parent": "2", "title": "Reporting model", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "2.6", "parent": "2", "title": "Steering & Exectuive meeting cadence", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "2.7", "parent": "2", "title": "Delegation of Authority", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "3", "parent": "root", "title": "Commercial", "level": 1, "criticality": "", "dueDate": "", "comments": ""}, {"id": "3.1", "parent": "3", "title": "Customer ownership mapping", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "3.2", "parent": "3", "title": "Account transition plan", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "3.3", "parent": "3", "title": "Pipeline migration", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "3.4", "parent": "3", "title": "Pricing model alignment", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "3.5", "parent": "3", "title": "Revenue-sharing mechanisms", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "4", "parent": "root", "title": "Financial", "level": 1, "criticality": "", "dueDate": "", "comments": ""}, {"id": "4.1", "parent": "4", "title": "Banking setup", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "4.2", "parent": "4", "title": "Budget approval", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "4.3", "parent": "4", "title": "Capital contributions", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "4.4", "parent": "4", "title": "Forecasting model", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "4.5", "parent": "4", "title": "Accounting processes", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "4.6", "parent": "4", "title": "Financial controls", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "4.7", "parent": "4", "title": "KPI dashboard", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "5", "parent": "root", "title": "People", "level": 1, "criticality": "", "dueDate": "", "comments": ""}, {"id": "5.1", "parent": "5", "title": "Leadership appointments", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "5.2", "parent": "5", "title": "Talent transfer / secondments", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "5.3", "parent": "5", "title": "Recruitment plan", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "5.4", "parent": "5", "title": "Incentives & compensation alignment", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "5.5", "parent": "5", "title": "Culture integration plan", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "5.6", "parent": "5", "title": "Change management communications", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "6", "parent": "root", "title": "Technology", "level": 1, "criticality": "", "dueDate": "", "comments": ""}, {"id": "6.1", "parent": "6", "title": "Systems integration", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "6.2", "parent": "6", "title": "Data migration", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "6.3", "parent": "6", "title": "IT access/security", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "6.4", "parent": "6", "title": "Operational handoffs", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "6.5", "parent": "6", "title": "Vendor transitions", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "6.6", "parent": "6", "title": "Business continuity planning", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "7", "parent": "root", "title": "Operational Execution", "level": 1, "criticality": "", "dueDate": "", "comments": ""}, {"id": "7.1", "parent": "7", "title": "Operating procedures ownership", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "7.2", "parent": "7", "title": "Interface management process", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "7.3", "parent": "7", "title": "Integrated planning process", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "7.4", "parent": "7", "title": "Management of change (MoC)", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "7.5", "parent": "7", "title": "Operational readiness reviews", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "7.6", "parent": "7", "title": "Service catalogue", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "7.7", "parent": "7", "title": "Assurance and audit schedule", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "8", "parent": "root", "title": "Risk & Assurance", "level": 1, "criticality": "", "dueDate": "", "comments": ""}, {"id": "8.1", "parent": "8", "title": "Enterprise risk register", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "8.2", "parent": "8", "title": "Risk appetite definition", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "8.3", "parent": "8", "title": "Opportunity management process", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "8.4", "parent": "8", "title": "Incident reporting and investigation", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "8.5", "parent": "8", "title": "Crisis management framework", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "8.6", "parent": "8", "title": "Lessons learned process", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "9", "parent": "root", "title": "Market & Client Strategy", "level": 1, "criticality": "", "dueDate": "", "comments": ""}, {"id": "9.1", "parent": "9", "title": "Go-to-market strategy", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "9.2", "parent": "9", "title": "Bid/no-bid governance", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "9.3", "parent": "9", "title": "Key account governance", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "9.4", "parent": "9", "title": "Business development ownership", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "9.5", "parent": "9", "title": "Sales pipeline governance", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "9.6", "parent": "9", "title": "Customer conflict management", "level": 2, "criticality": "", "dueDate": "", "comments": ""}, {"id": "9.7", "parent": "9", "title": "Territory / sector ownership", "level": 2, "criticality": "", "dueDate": "", "comments": ""}];
+const STORAGE_KEY = "jv_pmo_dashboard_full_v2";
+let data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || initialData.map(d => ({status:"Not started", notes:"", owner:"", ...d}));
+let collapsed = new Set();
+let selectedId = data[0]?.id || null;
+let quick = "";
+
+const el = id => document.getElementById(id);
+const parents = () => data.filter(d => d.parent === "root").sort((a,b)=>parseFloat(a.id)-parseFloat(b.id));
+const childrenOf = id => data.filter(d => d.parent === id).sort((a,b)=>String(a.id).localeCompare(String(b.id), undefined, {numeric:true}));
+const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+const toast = msg => { const t=el("toast"); t.textContent=msg; t.style.display="block"; setTimeout(()=>t.style.display="none",1800); };
+const escapeHtml = str => String(str ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
+
+const iconFor = title => {
+  const t = title.toLowerCase();
+  if(t.includes("legal")) return "⚖️";
+  if(t.includes("operation") || t.includes("governance")) return "🏛️";
+  if(t.includes("commercial") || t.includes("market") || t.includes("client")) return "📈";
+  if(t.includes("financial")) return "£";
+  if(t.includes("people")) return "👥";
+  if(t.includes("technology")) return "💻";
+  if(t.includes("execution")) return "⚙️";
+  if(t.includes("risk") || t.includes("assurance")) return "🛡️";
+  return "◆";
+};
+
+const daysUntil = dateStr => {
+  if(!dateStr) return null;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const due = new Date(dateStr + "T00:00:00");
+  return Math.ceil((due - today) / 86400000);
+};
+const dueLabel = d => {
+  const days = daysUntil(d.dueDate);
+  if(days === null || d.status === "Complete") return "";
+  if(days < 0) return `<span class="chip status-overdue">Overdue</span>`;
+  if(days <= 7) return `<span class="chip" style="background:var(--warn);color:white;border:none;">Due soon</span>`;
+  return "";
+};
+const statusClass = s => ({
+  "Not started":"status-not-started",
+  "In progress":"status-in-progress",
+  "Blocked":"status-blocked",
+  "Complete":"status-complete"
+}[s || "Not started"] || "status-not-started");
+const statusChip = s => `<span class="chip ${statusClass(s)}">${escapeHtml(s || "Not started")}</span>`;
+
+const match = d => {
+  const q = (el("search").value + " " + quick).trim().toLowerCase();
+  const sf = el("statusFilter").value;
+  const parent = data.find(x => x.id === d.parent);
+  const txt = [d.id,d.title,d.criticality,d.owner,d.dueDate,d.comments,d.status,d.notes,parent?.title].join(" ").toLowerCase();
+  return (!q || txt.includes(q)) && (!sf || d.status === sf);
+};
+const visibleChildren = id => childrenOf(id).filter(match);
+const allActions = () => data.filter(d => d.parent !== "root");
+const progressFor = id => {
+  const kids = childrenOf(id);
+  if(!kids.length) return 0;
+  return Math.round(kids.filter(k => k.status === "Complete").length / kids.length * 100);
+};
+const nextPillarId = () => {
+  const nums = parents().map(p => parseInt(p.id,10)).filter(n=>!isNaN(n));
+  return String((nums.length ? Math.max(...nums) : 0) + 1);
+};
+const nextActionId = pillarId => {
+  const nums = childrenOf(pillarId).map(x => parseInt(String(x.id).split(".")[1],10)).filter(n=>!isNaN(n));
+  return `${pillarId}.${(nums.length ? Math.max(...nums) : 0) + 1}`;
+};
+const selectedPillarId = () => {
+  const d = data.find(x => x.id === selectedId);
+  if(!d) return parents()[0]?.id;
+  return d.parent === "root" ? d.id : d.parent;
+};
+
+function renderStats() {
+  const ps = parents(), actions = allActions(), visible = data.filter(match);
+  const complete = actions.filter(d=>d.status==="Complete").length;
+  const blocked = actions.filter(d=>d.status==="Blocked").length;
+  const inProgress = actions.filter(d=>d.status==="In progress").length;
+  const dueSoon = actions.filter(d=>{ const days=daysUntil(d.dueDate); return d.status!=="Complete" && days!==null && days>=0 && days<=7; }).length;
+  const overdue = actions.filter(d=>{ const days=daysUntil(d.dueDate); return d.status!=="Complete" && days!==null && days<0; }).length;
+  el("pillarCount").textContent = ps.length;
+  el("taskCount").textContent = actions.length;
+  el("visibleCount").textContent = visible.length;
+  el("doneCount").textContent = complete;
+  el("blockedCount").textContent = blocked;
+  el("dueSoonCount").textContent = dueSoon;
+  el("overdueCount").textContent = overdue;
+  el("overallProgress").textContent = actions.length ? Math.round(complete / actions.length * 100) + "%" : "0%";
+}
+
+function renderProgressList() {
+  el("progressList").innerHTML = parents().map(p => {
+    const pc = progressFor(p.id);
+    const kids = childrenOf(p.id);
+    const blocked = kids.filter(k=>k.status==="Blocked").length;
+    return `<div class="progressItem">
+      <div class="progressTop"><span>${escapeHtml(p.id)} · ${escapeHtml(p.title)}</span><span>${pc}%</span></div>
+      <div class="bar"><i style="width:${pc}%"></i></div>
+      <div class="meta">${kids.length} actions · ${blocked} blocked</div>
+    </div>`;
+  }).join("");
+}
+
+function renderBoard() {
+  const board = el("board"); board.innerHTML = "";
+  parents().forEach(p => {
+    const kids = visibleChildren(p.id);
+    if(!match(p) && kids.length === 0) return;
+    const pc = progressFor(p.id);
+    const card = document.createElement("article");
+    card.className = "pillar";
+    card.innerHTML = `
+      <div class="pillarHead" data-id="${escapeHtml(p.id)}">
+        <div class="icon">${iconFor(p.title)}</div>
+        <div style="flex:1">
+          <h2>${escapeHtml(p.title)}</h2>
+          <div class="meta">${childrenOf(p.id).length} actions · ${pc}% complete</div>
+          <div class="bar"><i style="width:${pc}%"></i></div>
+        </div>
+        <div class="chip">${collapsed.has(p.id) ? "Show" : "Hide"}</div>
+      </div>
+      <div class="children ${collapsed.has(p.id) ? "hidden" : ""}">
+        ${kids.map(k => `<div class="task ${k.id===selectedId?"selected":""}" data-id="${escapeHtml(k.id)}"><div class="id">${escapeHtml(k.id)}</div><div><div class="title">${escapeHtml(k.title)}</div><div class="meta">${escapeHtml(k.owner || "No owner")} ${k.dueDate ? "· Due " + escapeHtml(k.dueDate) : ""}</div></div><div>${statusChip(k.status)}${dueLabel(k)}</div></div>`).join("") || `<div class="empty">No matching actions</div>`}
+      </div>`;
+    board.appendChild(card);
+  });
+  if(!board.innerHTML) board.innerHTML = `<div class="empty">No matching items. Clear the search or filters.</div>`;
+}
+
+function renderTree() {
+  el("treeCols").innerHTML = parents().map(p => {
+    const kids = visibleChildren(p.id);
+    if(!match(p) && kids.length === 0) return "";
+    return `<div class="treeCard"><div class="treeTitle">${iconFor(p.title)} <span class="id">${escapeHtml(p.id)}</span> ${escapeHtml(p.title)}</div>
+      ${kids.map(k => `<div class="mini" data-id="${escapeHtml(k.id)}"><b>${escapeHtml(k.id)}</b> · ${escapeHtml(k.title)}<br>${statusChip(k.status)} ${dueLabel(k)}</div>`).join("") || `<div class="mini">No matches</div>`}</div>`;
+  }).join("");
+}
+
+function renderDetail() {
+  const d = data.find(x => x.id === selectedId) || data[0];
+  if(!d) return;
+  const parent = data.find(x => x.id === d.parent);
+  const isPillar = d.parent === "root";
+  el("detailCard").innerHTML = `
+    <div class="pill">${isPillar ? "Pillar" : "Action"}</div>
+    <h2>${iconFor(d.title)} ${escapeHtml(d.id)} · ${escapeHtml(d.title)}</h2>
+    <div class="subtitle">${isPillar ? childrenOf(d.id).length + " linked actions" : "Part of " + escapeHtml(parent?.title || "")}</div>
+    <div class="field"><label>Title</label><input id="detailTitle" value="${escapeHtml(d.title)}"></div>
+    <div class="field"><label>Status</label><select id="detailStatus"><option>Not started</option><option>In progress</option><option>Blocked</option><option>Complete</option></select></div>
+    <div class="field"><label>Owner</label><input id="detailOwner" value="${escapeHtml(d.owner || "")}" placeholder="Owner name"></div>
+    <div class="field"><label>Criticality</label><select id="detailCriticality"><option value="">Not set</option><option>Low</option><option>Medium</option><option>High</option><option>Critical</option></select></div>
+    <div class="field"><label>Due date</label><input id="detailDue" type="date" value="${escapeHtml(d.dueDate || "")}"></div>
+    <div class="field"><label>Source comments</label><textarea id="detailComments">${escapeHtml(d.comments || "")}</textarea></div>
+    <div class="field"><label>Working notes</label><textarea id="detailNotes">${escapeHtml(d.notes || "")}</textarea></div>
+    <div class="btnrow"><button id="saveDetail">Save</button><button id="deleteItem" class="danger">Delete</button></div>
+  `;
+  el("detailStatus").value = d.status || "Not started";
+  el("detailCriticality").value = d.criticality || "";
+  el("saveDetail").onclick = () => {
+    d.title = el("detailTitle").value.trim() || d.title;
+    d.status = el("detailStatus").value;
+    d.owner = el("detailOwner").value.trim();
+    d.criticality = el("detailCriticality").value;
+    d.dueDate = el("detailDue").value;
+    d.comments = el("detailComments").value;
+    d.notes = el("detailNotes").value;
+    save(); render(); toast("Saved");
+  };
+  el("deleteItem").onclick = () => {
+    if(isPillar && childrenOf(d.id).length && !confirm("Delete this pillar and all linked actions?")) return;
+    if(!isPillar && !confirm("Delete this action?")) return;
+    const idsToDelete = isPillar ? [d.id, ...childrenOf(d.id).map(x=>x.id)] : [d.id];
+    data = data.filter(x => !idsToDelete.includes(x.id));
+    selectedId = data[0]?.id || null;
+    save(); render(); toast("Deleted");
+  };
+}
+
+function render() {
+  renderStats();
+  renderBoard();
+  renderTree();
+  renderDetail();
+  renderProgressList();
+}
+
+document.addEventListener("click", e => {
+  const head = e.target.closest(".pillarHead");
+  const item = e.target.closest(".task,.mini");
+  const tab = e.target.closest(".tab");
+  if(head) { const id=head.dataset.id; selectedId=id; collapsed.has(id) ? collapsed.delete(id) : collapsed.add(id); render(); }
+  if(item && item.dataset.id) { selectedId=item.dataset.id; render(); }
+  if(tab) { document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active")); tab.classList.add("active"); quick=tab.dataset.quick; el("search").value=""; render(); }
+});
+
+["search","statusFilter"].forEach(id => el(id).addEventListener("input", render));
+el("view").addEventListener("change", e => {
+  el("board").style.display = e.target.value === "board" ? "grid" : "none";
+  el("treeWrap").style.display = e.target.value === "tree" ? "flex" : "none";
+});
+el("expandAll").onclick = () => { collapsed.clear(); render(); };
+el("collapseAll").onclick = () => { parents().forEach(p => collapsed.add(p.id)); render(); };
+el("themeToggle").onclick = () => document.body.classList.toggle("light");
+el("resetData").onclick = () => { if(confirm("Reset all browser edits, added pillars and added actions?")) { localStorage.removeItem(STORAGE_KEY); location.reload(); } };
+el("addPillar").onclick = () => {
+  const title = el("newPillarTitle").value.trim();
+  if(!title) return toast("Add a pillar title first");
+  const id = nextPillarId();
+  data.push({id, parent:"root", title, level:1, status:"Not started", criticality:"", dueDate:"", comments:"", notes:"", owner:""});
+  selectedId = id; el("newPillarTitle").value = ""; save(); render(); toast("Pillar added");
+};
+el("addAction").onclick = () => {
+  const title = el("newActionTitle").value.trim();
+  if(!title) return toast("Add an action title first");
+  const parent = selectedPillarId();
+  if(!parent) return toast("Select a pillar first");
+  const id = nextActionId(parent);
+  data.push({id, parent, title, level:2, status:"Not started", criticality:"", dueDate:el("newActionDue").value, comments:"", notes:"", owner:el("newActionOwner").value.trim()});
+  selectedId = id; el("newActionTitle").value = ""; el("newActionOwner").value = ""; el("newActionDue").value = ""; save(); render(); toast("Action added");
+};
+el("exportCsv").onclick = () => {
+  const cols = ["id","parent","title","status","criticality","owner","dueDate","comments","notes"];
+  const csv = [cols.join(","), ...data.map(r => cols.map(c => `"${String(r[c]||"").replaceAll('"','""')}"`).join(","))].join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
+  a.download = "jv-governance-assurance-pmo-dashboard.csv";
+  a.click();
+};
+render();
+</script>
+</body>
+</html>
